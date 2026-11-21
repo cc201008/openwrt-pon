@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: GPL-2.0-only OR MIT
+
+#include "an7581-nokia_xg-040g-md-common.dtsi"
+#include "an758x-nokia_xg-040g-ubi-parts.dtsi"
+#include "an7581-nokia_xg-140g-voip.dtsi"
+
+/ {
+	model = "Nokia XG-140G-MD (UBI)";
+	/*
+	 * Keep the 040G UBI compatible first so the 040G U-Boot accepts
+	 * the FIT.  preinit restores the real 140G board name.
+	 */
+	compatible = "nokia,xg-040g-md-ubi", "nokia,xg-140g-md-ubi",
+		     "airoha,an7581", "airoha,en7581";
+};

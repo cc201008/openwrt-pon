@@ -90,6 +90,13 @@ an7581_setup_interfaces()
 				;;
 		esac
 		;;
+	nokia,xg-140g-md |\
+	nokia,xg-140g-tf |\
+	nokia,xg-140g-md-ubi |\
+	nokia,xg-140g-tf-ubi)
+		# XG-140G has the same 2.5G LAN1 plus three GE LAN ports.
+		ucidef_set_interfaces_lan_wan "lan1 lan2 lan3 lan4" "pon0"
+		;;
 	quantum,q1000k-ubi)
 		# Both copper ports are LAN; the upstream connection is PON.
 		ucidef_set_interface_lan "lan1 lan2"

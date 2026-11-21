@@ -1,0 +1,21 @@
+#!/bin/sh
+# XG-140G UBI images keep the XG-040G UBI compatible string first so the
+# existing XG-040G U-Boot accepts the FIT.  Restore the real board identity
+# before board.d runs; 02_sysinfo() has already written the first string.
+set_nokia_board_name() {
+	local compat
+
+	[ -e /tmp/sysinfo/board_name ] || return
+	compat="$(strings /proc/device-tree/compatible)"
+
+	case "$compat" in
+	*nokia,xg-140g-md-ubi*)
+		echo 'nokia,xg-140g-md-ubi' >/tmp/sysinfo/board_name
+		;;
+	*nokia,xg-140g-tf-ubi*)
+		echo 'nokia,xg-140g-tf-ubi' >/tmp/sysinfo/board_name
+		;;
+	esac
+}
+
+boot_hook_add preinit_main set_nokia_board_name

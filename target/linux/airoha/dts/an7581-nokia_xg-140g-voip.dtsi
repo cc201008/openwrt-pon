@@ -1,0 +1,78 @@
+// SPDX-License-Identifier: GPL-2.0-only OR MIT
+
+/*
+ * Nokia XG-140G-MD/TF voice block.
+ *
+ * The PEF32001 is connected to the AN7581 PCM-SPI wrapper (the same
+ * block the HG5582A uses for ZSI) on chip select 1.  Control traffic
+ * uses the wrapper at 0x1fbd1000; audio uses PCM1 slots 22..25 and the
+ * normal an7581-pcm engine on slot 4.
+ */
+
+/ {
+	pcm0: pcm@1fbd0000 {
+		compatible = "airoha,an7581-pcm";
+		reg = <0x0 0x1fbd0000 0x0 0x1000>;
+		reg-names = "pcm";
+		interrupts = <GIC_SPI 27 IRQ_TYPE_LEVEL_HIGH>;
+		airoha,scu = <&scuclk>;
+		airoha,chip-scu = <&chip_scu>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&pcm1_pins>;
+		status = "okay";
+	};
+
+	pef32001: slic@1fbd1000 {
+		compatible = "maxlinear,pef32001";
+		reg = <0x0 0x1fbd1000 0x0 0x1000>;
+		reg-names = "csi";
+		airoha,pcm = <&pcm0>;
+		airoha,scu = <&scuclk>;
+		airoha,chip-scu = <&chip_scu>;
+		airoha,bus-slots = <4>;
+		reset-gpios = <&en7581_pinctrl 14 GPIO_ACTIVE_LOW>;
+		reset-interval-ms = <10>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&pcm_spi_cs1_pins>;
+		status = "okay";
+	};
+
+	/*
+	 * Led.Enable on the XG-140G panels.  It has no documented consumer
+	 * other than the front-panel LED rail, so keep it enabled as a
+	 * fixed always-on regulator until the rail is measured.
+	 */
+	reg_led_3v3: regulator-led-3v3 {
+		compatible = "regulator-fixed";
+		regulator-name = "led-3v3";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		gpio = <&en7581_pinctrl 16 GPIO_ACTIVE_LOW>;
+		regulator-always-on;
+		regulator-boot-on;
+	};
+};
+
+&{/leds} {
+	led_voip: led-6 {
+		color = <LED_COLOR_ID_GREEN>;
+		function = "phone";
+		gpios = <&en7581_pinctrl 33 GPIO_ACTIVE_LOW>;
+	};
+};
+
+&en7581_pinctrl {
+	pcm1_pins: pcm1-pins {
+		mux {
+			function = "pcm";
+			groups = "pcm1";
+		};
+	};
+
+	pcm_spi_cs1_pins: pcm-spi-cs1-pins {
+		mux {
+			function = "pcm_spi";
+			groups = "pcm_spi_cs1";
+		};
+	};
+};

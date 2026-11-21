@@ -484,6 +484,94 @@ define Device/nokia_xg-040g-tf-ubi
 endef
 TARGET_DEVICES += nokia_xg-040g-tf-ubi
 
+# XG-140G adds the PEF32001 FXS to the XG-040G platform.  The stock
+# (non-UBI) layout uses the OEM 140G U-Boot and its raw NAND partitions;
+# the UBI layout reuses the 040G U-Boot, so the DTS keeps the 040G
+# compatible first and preinit restores the 140G board name.
+define Device/nokia_xg-140g-md-common
+  $(call Device/nokia_xg-040g-md-common)
+  DEVICE_MODEL := XG-140G-MD
+  DEVICE_PACKAGES += kmod-an7581-pcm kmod-an7581-zsi kmod-an7581-slic \
+	kmod-fxs-core kmod-an7581-fxs \
+	asterisk asterisk-chan-fxs asterisk-app-stack asterisk-app-verbose \
+	asterisk-func-volume asterisk-func-jitterbuffer \
+	asterisk-app-read asterisk-app-waituntil asterisk-app-senddtmf
+endef
+
+define Device/nokia_xg-140g-tf-common
+  $(call Device/nokia_xg-040g-tf-common)
+  DEVICE_MODEL := XG-140G-TF
+  DEVICE_PACKAGES += kmod-an7581-pcm kmod-an7581-zsi kmod-an7581-slic \
+	kmod-fxs-core kmod-an7581-fxs \
+	asterisk asterisk-chan-fxs asterisk-app-stack asterisk-app-verbose \
+	asterisk-func-volume asterisk-func-jitterbuffer \
+	asterisk-app-read asterisk-app-waituntil asterisk-app-senddtmf
+endef
+
+define Device/nokia_xg-140g-ubi-images
+  KERNEL := kernel-bin | gzip
+  KERNEL_INITRAMFS := kernel-bin | lzma | \
+	fit lzma $$(KDIR)/image-$$(DEVICE_DTS).dtb with-initrd | pad-to 128k
+  KERNEL_INITRAMFS_SUFFIX := -recovery.itb
+  IMAGES := sysupgrade.itb
+  IMAGE/sysupgrade.itb := append-kernel | \
+	fit gzip $$(KDIR)/image-$$(DEVICE_DTS).dtb external-static-with-rootfs | \
+	append-metadata
+  DEVICE_PACKAGES += fitblk nand-utils ubi-utils
+endef
+
+# Stock layout: the OEM U-Boot reads the FIT kernel from the raw 8 MiB
+# kernel partition and the rootfs from the UBI data partitions.  This
+# mirrors the XG-040G-MF stock image.
+define Device/nokia_xg-140g-stock-images
+  KERNEL_SIZE := 8192k
+  IMAGES += factory-kernel.bin factory-rootfs.bin
+  IMAGE/factory-kernel.bin := append-kernel
+  IMAGE/factory-rootfs.bin := append-ubi
+  IMAGE/sysupgrade.bin := sysupgrade-tar | append-metadata
+  DEVICE_PACKAGES += fitblk nand-utils ubi-utils
+endef
+
+define Device/nokia_xg-140g-md
+  $(call Device/nokia_xg-140g-md-common)
+  DEVICE_VARIANT := (stock)
+  DEVICE_DTS := an7581-nokia_xg-140g-md
+  SUPPORTED_DEVICES += nokia,xg-140g-md
+  $(call Device/nokia_xg-140g-stock-images)
+endef
+TARGET_DEVICES += nokia_xg-140g-md
+
+define Device/nokia_xg-140g-tf
+  $(call Device/nokia_xg-140g-tf-common)
+  DEVICE_VARIANT := (stock)
+  DEVICE_DTS := an7581-nokia_xg-140g-tf
+  SUPPORTED_DEVICES += nokia,xg-140g-tf
+  $(call Device/nokia_xg-140g-stock-images)
+endef
+TARGET_DEVICES += nokia_xg-140g-tf
+
+define Device/nokia_xg-140g-md-ubi
+  $(call Device/nokia_xg-140g-md-common)
+  DEVICE_VARIANT := (UBI)
+  DEVICE_DTS := an7581-nokia_xg-140g-md-ubi
+  SUPPORTED_DEVICES += nokia,xg-140g-md-ubi
+  UBOOTENV_IN_UBI := 1
+  KERNEL_IN_UBI := 1
+  $(call Device/nokia_xg-140g-ubi-images)
+endef
+TARGET_DEVICES += nokia_xg-140g-md-ubi
+
+define Device/nokia_xg-140g-tf-ubi
+  $(call Device/nokia_xg-140g-tf-common)
+  DEVICE_VARIANT := (UBI)
+  DEVICE_DTS := an7581-nokia_xg-140g-tf-ubi
+  SUPPORTED_DEVICES += nokia,xg-140g-tf-ubi
+  UBOOTENV_IN_UBI := 1
+  KERNEL_IN_UBI := 1
+  $(call Device/nokia_xg-140g-ubi-images)
+endef
+TARGET_DEVICES += nokia_xg-140g-tf-ubi
+
 # FiberHome AN4475-G2: 10G xPON uplink plus FTTR downstream, 512 MiB
 # SPI-NAND, MT7990AN/MT7976CN Wi-Fi 7 (PCI 14c3:7993 / 14c3:799b), one
 # 2.5G combo port and four GSW GE ports. The factory UBI volume MUST be

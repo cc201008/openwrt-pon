@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: GPL-2.0-only OR MIT
+
+#include "an7581-nokia_xg-040g-md-common.dtsi"
+#include "an758x-nokia_xg-040g-stock-parts.dtsi"
+#include "an7581-nokia_xg-140g-voip.dtsi"
+
+/ {
+	model = "Nokia XG-140G-MD";
+	compatible = "nokia,xg-140g-md", "airoha,an7581",
+		     "airoha,en7581";
+};
