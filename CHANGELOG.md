@@ -3,6 +3,26 @@
 本文件记录固件仓库的重要功能、稳定性和维护变更。常规的
 ImmortalWrt 上游合并不逐项展开，仅记录会影响本设备构建或运行行为的内容。
 
+## 2026-11-25
+
+### ImmortalWrt 上游同步（4765b657 → 73bc086a）
+
+- 合并 `upstream/master` `73bc086a`，共 347 个提交；内核仍为 6.18.60。
+- 冲突只有 3 个文件：`base-files` 的 netdev LED 复位采用上游实现
+  （naoki66 的 `offloaded` 判断在树内没有驱动提供，属于死代码，一并删除）；
+  `an7581`/`an7583` 的 `config-6.18` 同时保留本地 `NVMEM_AIROHA_EFUSE`
+  与上游 `NVMEM_AIROHA_SMC_EFUSES`。
+- 适配上游 `610-02` 的 SerDes 端口选择：`910-02-usb-pcie` 改用上游的
+  `REG_USB_PCIE_SEL_MASK`，不再重复定义 `REG_USB_PCIE_SEL`。
+  `scripts/check-patch-stack.sh airoha` 800 个补丁全部干净套用。
+- 吸收上游 AN7583 PCIe Gen3/Gen2、USB PHY、SerDes、EN7581 CPU 温度传感器、
+  SMC eFUSE 驱动、hostapd 补丁重排（887–926）与 firewall4 2026-11-08 更新。
+- 保留 pbs05 的 AN7583 eFuse 驱动（`403`）与 PON 阻抗校准（`608`）：
+  它使用 DMA 整幅读 + FID `0x82000001`，与上游 word-read + FID
+  `0x82000005` 是两套 SMC ABI，不能直接替换；上游驱动当前没有 DT 节点，
+  不会 probe。
+- `configs/an7581.config`、`configs/an7583.config` 种子符号检查全部通过。
+
 ## 2026-11-20
 
 ### pbs05 同步与 naoki66 产品线移除

@@ -126,3 +126,18 @@ feed 没挂上、包被移出主树时，符号会被 Kconfig **静默丢弃**�
   `check-upstream.yml` 因此在 2026-10-22 / 10-28 / 10-31 / 11-01 连续失败（token 权限一直是对的）。
   修法：job 级 `env: GH_REPO: ${{ github.repository }}`（或用 `--repo "$GITHUB_REPOSITORY"`）。
   任何新 workflow 里只要调 `gh` 又加了 `upstream` remote，都要显式钉住仓库。
+- **eFuse 两套 SMC ABI**：pbs05 的 `403` + `608` 为 AN7583 PON 提供阻抗校准，
+  走 DMA 整幅读（FID `0x82000001`）；上游 `230/231` 是 word-read
+  （FID `0x82000005`），且到 `73bc086a` 为止没有 DT 节点，驱动不会 probe。
+  两份都保留；将来迁移前必须确认 ATF 支持 word-read，并上板对比
+  `pon-tx-term`/`pon-rx-impedance` 的读数。
+- **补丁号 914 同号不同文件**：上游 `914-...-pcie-mediatek.c` 改的是 AN7583
+  的 v1 PCIe 驱动；本地 `914/914b` 改的是 `pcie-mediatek-gen3.c` 的 EN7581
+  双 HIF PERST。两者可以共存，清理补丁时不要按编号误删。
+- **netdev LED 复位已上游化**：naoki66 的 `c998b5f986` 与上游
+  `dd30d35ff2` 是同一功能；2026-11-25 同步时采用上游实现，删除了本地多出的
+  `led_netdev_mode_reset` helper 和 `offloaded` 判断（树内没有驱动提供该
+  sysfs 属性）。
+- **上游 `610-02` 与本地 `910-02`**：上游已用 `REG_USB_PCIE_SEL_MASK`
+  实现 USB2/PCIe SerDes 端口选择；本地 `910-02` 只保留
+  `en7581_clk_hw_init()` 里默认清 PCIe 的那一处，不再自带 define。
