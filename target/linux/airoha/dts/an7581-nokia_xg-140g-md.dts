@@ -8,4 +8,9 @@
 	model = "Nokia XG-140G-MD";
 	compatible = "nokia,xg-140g-md", "airoha,an7581",
 		     "airoha,en7581";
+
+	chosen {
+		/* Match the upstream 040G-MD stock memory window. */
+		linux,usable-memory-range = <0x0 0x80200000 0x0 0x1fe00000>;
+	};
 };

@@ -521,22 +521,24 @@ define Device/nokia_xg-140g-ubi-images
 endef
 
 # Stock layout: the OEM U-Boot reads the FIT kernel from the raw 8 MiB
-# kernel partition and the rootfs from the UBI data partitions.  This
-# mirrors the XG-040G-MF stock image.
+# kernel partition and the rootfs from the UBI area built over the stock
+# partitions.  The image definition mirrors the upstream ImmortalWrt
+# XG-040G-MD stock device.
 define Device/nokia_xg-140g-stock-images
+  DEVICE_DTS_CONFIG := config@1
+  IMAGE_SIZE := 131968k
   KERNEL_SIZE := 8192k
   IMAGES += factory-kernel.bin factory-rootfs.bin
   IMAGE/factory-kernel.bin := append-kernel
-  IMAGE/factory-rootfs.bin := append-ubi
+  IMAGE/factory-rootfs.bin := append-ubi | check-size
   IMAGE/sysupgrade.bin := sysupgrade-tar | append-metadata
-  DEVICE_PACKAGES += fitblk nand-utils ubi-utils
+  DEVICE_PACKAGES += fitblk nand-utils ubi-utils uboot-envtools
 endef
 
 define Device/nokia_xg-140g-md
   $(call Device/nokia_xg-140g-md-common)
   DEVICE_VARIANT := (stock)
   DEVICE_DTS := an7581-nokia_xg-140g-md
-  SUPPORTED_DEVICES += nokia,xg-140g-md
   $(call Device/nokia_xg-140g-stock-images)
 endef
 TARGET_DEVICES += nokia_xg-140g-md
@@ -545,7 +547,6 @@ define Device/nokia_xg-140g-tf
   $(call Device/nokia_xg-140g-tf-common)
   DEVICE_VARIANT := (stock)
   DEVICE_DTS := an7581-nokia_xg-140g-tf
-  SUPPORTED_DEVICES += nokia,xg-140g-tf
   $(call Device/nokia_xg-140g-stock-images)
 endef
 TARGET_DEVICES += nokia_xg-140g-tf
@@ -554,7 +555,6 @@ define Device/nokia_xg-140g-md-ubi
   $(call Device/nokia_xg-140g-md-common)
   DEVICE_VARIANT := (UBI)
   DEVICE_DTS := an7581-nokia_xg-140g-md-ubi
-  SUPPORTED_DEVICES += nokia,xg-140g-md-ubi
   UBOOTENV_IN_UBI := 1
   KERNEL_IN_UBI := 1
   $(call Device/nokia_xg-140g-ubi-images)
@@ -565,7 +565,6 @@ define Device/nokia_xg-140g-tf-ubi
   $(call Device/nokia_xg-140g-tf-common)
   DEVICE_VARIANT := (UBI)
   DEVICE_DTS := an7581-nokia_xg-140g-tf-ubi
-  SUPPORTED_DEVICES += nokia,xg-140g-tf-ubi
   UBOOTENV_IN_UBI := 1
   KERNEL_IN_UBI := 1
   $(call Device/nokia_xg-140g-ubi-images)
