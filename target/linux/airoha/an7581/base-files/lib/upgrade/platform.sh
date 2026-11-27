@@ -2,14 +2,6 @@ RAMFS_COPY_BIN='fitblk fit_check_sign'
 
 REQUIRE_IMAGE_METADATA=1
 
-nokia_initial_setup()
-{
-	[ "$(rootfs_type)" = "tmpfs" ] || return 0
-
-	# OEM stock layout: 8 MiB FIT kernel at 0xc0000.
-	fw_setenv bootcmd "flash read 0xc0000 0x800000 0x85000000; bootm 0x85000000"
-}
-
 airoha_require_ubi_layout()
 {
 	local ubidev volume fip_volume
@@ -58,11 +50,6 @@ platform_check_image() {
 		fit_check_image "$1"
 		return $?
 		;;
-	nokia,xg-140g-md|\
-	nokia,xg-140g-tf)
-		nand_do_platform_check "$board" "$1"
-		return $?
-		;;
 	esac
 
 	return 0
@@ -97,16 +84,5 @@ platform_do_upgrade() {
 		*)
 			nand_do_upgrade "$1"
 			;;
-	esac
-}
-
-platform_pre_upgrade() {
-	local board=$(board_name)
-
-	case "$board" in
-	nokia,xg-140g-md|\
-	nokia,xg-140g-tf)
-		nokia_initial_setup
-		;;
 	esac
 }

@@ -90,8 +90,6 @@ an7581_setup_interfaces()
 				;;
 		esac
 		;;
-	nokia,xg-140g-md |\
-	nokia,xg-140g-tf |\
 	nokia,xg-140g-md-ubi |\
 	nokia,xg-140g-tf-ubi)
 		# XG-140G has the same 2.5G LAN1 plus three GE LAN ports.

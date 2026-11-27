@@ -484,28 +484,37 @@ define Device/nokia_xg-040g-tf-ubi
 endef
 TARGET_DEVICES += nokia_xg-040g-tf-ubi
 
-# XG-140G adds the PEF32001 FXS to the XG-040G platform.  The stock
-# (non-UBI) layout uses the OEM 140G U-Boot and its raw NAND partitions;
-# the UBI layout reuses the 040G U-Boot, so the DTS keeps the 040G
-# compatible first and preinit restores the 140G board name.
-define Device/nokia_xg-140g-md-common
-  $(call Device/nokia_xg-040g-md-common)
-  DEVICE_MODEL := XG-140G-MD
+# XG-140G adds the PEF32001 FXS to the XG-040G platform.  Only the UBI
+# layout is supported: it reuses the 040G OpenWrt U-Boot, so the DTS keeps
+# the 040G compatible first and preinit restores the 140G board name.
+#
+# The userspace mirrors the single-FXS HG5582A image: the same generic
+# fxs-core/chan-fxs stack and the full Asterisk module set, including the
+# PJSIP dependencies pulled in by luci-app-voip.
+define Device/nokia_xg-140g-voice-packages
   DEVICE_PACKAGES += kmod-an7581-pcm kmod-an7581-zsi kmod-an7581-slic \
 	kmod-fxs-core kmod-an7581-fxs \
 	asterisk asterisk-chan-fxs asterisk-app-stack asterisk-app-verbose \
 	asterisk-func-volume asterisk-func-jitterbuffer \
-	asterisk-app-read asterisk-app-waituntil asterisk-app-senddtmf
+	asterisk-app-read asterisk-app-waituntil asterisk-app-senddtmf \
+	asterisk-app-playtones asterisk-app-record asterisk-bridge-simple \
+	asterisk-codec-alaw asterisk-codec-g722 asterisk-codec-g729 asterisk-codec-ulaw \
+	asterisk-format-wav asterisk-res-musiconhold asterisk-res-rtp-asterisk \
+	asterisk-sounds \
+	luci-app-voip luci-i18n-voip-zh-cn \
+	luci-app-airoha-npu
+endef
+
+define Device/nokia_xg-140g-md-common
+  $(call Device/nokia_xg-040g-md-common)
+  DEVICE_MODEL := XG-140G-MD
+  $(call Device/nokia_xg-140g-voice-packages)
 endef
 
 define Device/nokia_xg-140g-tf-common
   $(call Device/nokia_xg-040g-tf-common)
   DEVICE_MODEL := XG-140G-TF
-  DEVICE_PACKAGES += kmod-an7581-pcm kmod-an7581-zsi kmod-an7581-slic \
-	kmod-fxs-core kmod-an7581-fxs \
-	asterisk asterisk-chan-fxs asterisk-app-stack asterisk-app-verbose \
-	asterisk-func-volume asterisk-func-jitterbuffer \
-	asterisk-app-read asterisk-app-waituntil asterisk-app-senddtmf
+  $(call Device/nokia_xg-140g-voice-packages)
 endef
 
 define Device/nokia_xg-140g-ubi-images
@@ -519,37 +528,6 @@ define Device/nokia_xg-140g-ubi-images
 	append-metadata
   DEVICE_PACKAGES += fitblk nand-utils ubi-utils
 endef
-
-# Stock layout: the OEM U-Boot reads the FIT kernel from the raw 8 MiB
-# kernel partition and the rootfs from the UBI area built over the stock
-# partitions.  The image definition mirrors the upstream ImmortalWrt
-# XG-040G-MD stock device.
-define Device/nokia_xg-140g-stock-images
-  DEVICE_DTS_CONFIG := config@1
-  IMAGE_SIZE := 131968k
-  KERNEL_SIZE := 8192k
-  IMAGES += factory-kernel.bin factory-rootfs.bin
-  IMAGE/factory-kernel.bin := append-kernel
-  IMAGE/factory-rootfs.bin := append-ubi | check-size
-  IMAGE/sysupgrade.bin := sysupgrade-tar | append-metadata
-  DEVICE_PACKAGES += fitblk nand-utils ubi-utils uboot-envtools
-endef
-
-define Device/nokia_xg-140g-md
-  $(call Device/nokia_xg-140g-md-common)
-  DEVICE_VARIANT := (stock)
-  DEVICE_DTS := an7581-nokia_xg-140g-md
-  $(call Device/nokia_xg-140g-stock-images)
-endef
-TARGET_DEVICES += nokia_xg-140g-md
-
-define Device/nokia_xg-140g-tf
-  $(call Device/nokia_xg-140g-tf-common)
-  DEVICE_VARIANT := (stock)
-  DEVICE_DTS := an7581-nokia_xg-140g-tf
-  $(call Device/nokia_xg-140g-stock-images)
-endef
-TARGET_DEVICES += nokia_xg-140g-tf
 
 define Device/nokia_xg-140g-md-ubi
   $(call Device/nokia_xg-140g-md-common)

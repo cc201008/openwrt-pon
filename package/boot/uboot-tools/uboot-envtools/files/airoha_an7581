@@ -19,11 +19,6 @@ nokia,xg-140g-md-ubi|\
 nokia,xg-140g-tf-ubi)
 	ubootenv_add_ubi_default
 	;;
-nokia,xg-040g-md|\
-nokia,xg-140g-md|\
-nokia,xg-140g-tf)
-	ubootenv_add_mtd "u-boot-env" "0x1c000" "0x4000" "0x4000"
-	;;
 esac
 
 config_load ubootenv
