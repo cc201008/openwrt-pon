@@ -398,8 +398,10 @@ endef
 define Device/nokia_xg-040g-tf-common
   $(call Device/nokia_xg-040g-md-common)
   DEVICE_MODEL := XG-040G-TF
+  # No USB ports on the TF board.  Drop automount too, otherwise its
+  # block-mount/USB-storage/filesystem dependencies pull the stack back in.
   DEVICE_PACKAGES += -kmod-regulator-userspace-consumer \
-    -kmod-usb-ledtrig-usbport -kmod-usb3 \
+    -kmod-usb-ledtrig-usbport -kmod-usb3 -automount \
     $(addprefix -,$(AIROHA_USB_STORAGE_PACKAGES))
 endef
 
