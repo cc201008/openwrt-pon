@@ -22,18 +22,24 @@
 		status = "okay";
 	};
 
-	pef32001: slic@1fbd1000 {
-		compatible = "maxlinear,pef32001";
+	csi0: csi@1fbd1000 {
+		compatible = "airoha,an7581-csi";
 		reg = <0x0 0x1fbd1000 0x0 0x1000>;
 		reg-names = "csi";
-		airoha,pcm = <&pcm0>;
 		airoha,scu = <&scuclk>;
 		airoha,chip-scu = <&chip_scu>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&pcm_spi_cs1_pins>;
+		status = "okay";
+	};
+
+	pef32001: slic {
+		compatible = "maxlinear,pef32001";
+		airoha,csi = <&csi0>;
+		airoha,pcm = <&pcm0>;
 		airoha,bus-slots = <4>;
 		reset-gpios = <&en7581_pinctrl 14 GPIO_ACTIVE_LOW>;
 		reset-interval-ms = <10>;
-		pinctrl-names = "default";
-		pinctrl-0 = <&pcm_spi_cs1_pins>;
 		status = "okay";
 	};
 

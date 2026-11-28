@@ -132,18 +132,15 @@
 		airoha,chip-scu = <&chip_scu>;
 		pinctrl-names = "default";
 		pinctrl-0 = <&pcm_spi_cs1_pins>;
-		#address-cells = <1>;
-		#size-cells = <0>;
 		status = "okay";
+	};
 
-		slic0: slic@0 {
-			compatible = "fiberhome,hg5582a-le9641", "microsemi,le9641";
-			reg = <0>;
-			airoha,zsi = <&zsi0>;
-			airoha,pcm = <&pcm0>;
-			airoha,bus-slots = <4>;
-			status = "okay";
-		};
+	slic0: slic {
+		compatible = "microsemi,le9641";
+		airoha,zsi = <&zsi0>;
+		airoha,pcm = <&pcm0>;
+		airoha,bus-slots = <4>;
+		status = "okay";
 	};
 };
 

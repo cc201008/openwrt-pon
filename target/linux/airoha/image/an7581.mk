@@ -198,7 +198,7 @@ define Device/fiberhome_hg5582a
     kmod-airoha-paged-bosa kmod-airoha-xpon airoha-ponctl airoha-pond \
     luci-app-omcproxy luci-i18n-omcproxy-zh-cn luci-theme-argon \
     kmod-nf-nathelper-fcc kmod-nf-nathelper-rtsp \
-    kmod-an7581-zsi kmod-an7581-pcm kmod-an7581-slic-le9641 \
+    kmod-slic-core kmod-an7581-zsi kmod-an7581-pcm kmod-le9641 \
     kmod-fxs-core kmod-an7581-fxs \
     asterisk asterisk-chan-fxs asterisk-app-stack asterisk-app-verbose \
     asterisk-func-volume asterisk-func-jitterbuffer \
@@ -494,8 +494,8 @@ TARGET_DEVICES += nokia_xg-040g-tf-ubi
 # fxs-core/chan-fxs stack and the full Asterisk module set, including the
 # PJSIP dependencies pulled in by luci-app-voip.
 define Device/nokia_xg-140g-voice-packages
-  DEVICE_PACKAGES += kmod-an7581-pcm kmod-an7581-csi \
-	kmod-an7581-slic-pef32001 \
+  DEVICE_PACKAGES += kmod-slic-core kmod-an7581-pcm kmod-an7581-csi \
+	kmod-pef32001 \
 	kmod-fxs-core kmod-an7581-fxs \
 	asterisk asterisk-chan-fxs asterisk-app-stack asterisk-app-verbose \
 	asterisk-func-volume asterisk-func-jitterbuffer \
