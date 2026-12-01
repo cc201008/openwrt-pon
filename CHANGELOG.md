@@ -113,7 +113,7 @@ ImmortalWrt 上游合并不逐项展开，仅记录会影响本设备构建或�
   并在 LuCI 中暴露 jitter buffer 参数。
 - 镜像 profile 增加 `asterisk-func-jitterbuffer` 和
   `asterisk-codec-g729`（bcg729）。源码修改位于
-  `yveming/airoha-voip`；feed 的源码 pin 需要在该仓库提交后更新。
+  `cc201008/airoha-voip`；feed 的源码 pin 需要在该仓库提交后更新。
 
 ### HG5582A 语音/IPTV UI 简化与版本
 
@@ -141,7 +141,7 @@ ImmortalWrt 上游合并不逐项展开，仅记录会影响本设备构建或�
 - 只匹配 IPv4 IGMP 和 IPv6 MLD（130/131/132/143）；其他 IPv4/IPv6
   组播（含 NDP）仍走组播 VLAN。
 - `luci-app-iptv` 版本提升到 `0.2.0-r1`，`kmod-iptv` 包 release 保持 `2`。
-- 上游仓库 `yveming/iptv-nd` 已直接包含驱动/LuCI 改动（commit `0001c0f`），
+- 上游仓库 `cc201008/iptv-nd` 已直接包含驱动/LuCI 改动（commit `0001c0f`），
   `pon_feed` 只固定 tarball，不再维护本地补丁。
 
 ## 2026-11-08
@@ -171,7 +171,7 @@ ImmortalWrt 上游合并不逐项展开，仅记录会影响本设备构建或�
 - 修复 `luci-i18n-iptv-zh-cn` 只装 uci-defaults、没有 `.lmo` 的问题：
   thin package 在解析期展开 `$(wildcard ...)` 时上游 po 还没解包，改为
   install 阶段 shell glob。
-- 上游 `yveming/iptv-nd` 同步调整，固定到 `ed62fbe`。
+- 上游 `cc201008/iptv-nd` 同步调整，固定到 `ed62fbe`。
 
 ### Airoha NPU 状态页改用通用上游
 
@@ -365,7 +365,7 @@ an7583 1105 / release 10）。
 
 ### 供应商包外置到 feed
 
-- 新增 `src-git pon_feed https://github.com/yveming/openwrt-pon-feed.git`，
+- 新增 `src-git pon_feed https://github.com/cc201008/openwrt-pon-feed.git`，
   收纳官方基座没有的 15 个包（`luci-app-airoha-*`、`airoha-voice`、`asterisk-chan-en75xx`、
   `luci-app-mlo`、`clientstatus` 系列、`airoha-an7581-mt7996-board`、`znxt-zn515-mt7916-eeprom`、
   `kmod-nf-nathelper-fcc`、`luci-app-{mesh-conf,netmode}` 等），主树只留官方基座与产品补丁。
