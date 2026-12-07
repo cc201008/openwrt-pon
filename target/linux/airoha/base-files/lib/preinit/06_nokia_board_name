@@ -15,6 +15,9 @@ set_nokia_board_name() {
 	*nokia,xg-140g-tf-ubi*)
 		echo 'nokia,xg-140g-tf-ubi' >/tmp/sysinfo/board_name
 		;;
+	*nokia,xg-140g-mf-ubi*)
+		echo 'nokia,xg-140g-mf-ubi' >/tmp/sysinfo/board_name
+		;;
 	esac
 }
 

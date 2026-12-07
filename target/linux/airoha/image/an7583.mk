@@ -80,3 +80,37 @@ define Device/nokia_xg-040g-mf-ubi
   ARTIFACTS := bl31-uboot.fip preloader.bin
 endef
 TARGET_DEVICES += nokia_xg-040g-mf-ubi
+
+define Device/nokia_xg-140g-mf-voice-packages
+  DEVICE_PACKAGES += kmod-slic-core kmod-an7581-pcm kmod-an7581-csi \
+	kmod-pef32001 \
+	kmod-fxs-core kmod-an7581-fxs \
+	asterisk asterisk-chan-fxs asterisk-app-stack asterisk-app-verbose \
+	asterisk-func-volume asterisk-func-jitterbuffer \
+	asterisk-app-read asterisk-app-waituntil asterisk-app-senddtmf \
+	asterisk-app-playtones asterisk-app-record asterisk-bridge-simple \
+	asterisk-codec-alaw asterisk-codec-g722 asterisk-codec-g729 asterisk-codec-ulaw \
+	asterisk-format-wav asterisk-res-musiconhold asterisk-res-rtp-asterisk \
+	asterisk-sounds \
+	luci-app-voip luci-i18n-voip-zh-cn luci-app-airoha-npu
+endef
+
+define Device/nokia_xg-140g-mf-ubi
+  $(call Device/nokia_xg-040g-mf-common)
+  DEVICE_VARIANT := (UBI)
+  DEVICE_MODEL := XG-140G-MF
+  DEVICE_DTS := an7583-nokia_xg-140g-mf-ubi
+  UBOOTENV_IN_UBI := 1
+  KERNEL_IN_UBI := 1
+  KERNEL := kernel-bin | gzip
+  KERNEL_INITRAMFS := kernel-bin | lzma | \
+	fit lzma $$(KDIR)/image-$$(firstword $$(DEVICE_DTS)).dtb with-initrd | pad-to 128k
+  KERNEL_INITRAMFS_SUFFIX := -recovery.itb
+  IMAGES := sysupgrade.itb
+  IMAGE/sysupgrade.itb := append-kernel | \
+	fit gzip $$(KDIR)/image-$$(firstword $$(DEVICE_DTS)).dtb external-static-with-rootfs | \
+	append-metadata
+  DEVICE_PACKAGES += fitblk nand-utils ubi-utils
+  $(call Device/nokia_xg-140g-mf-voice-packages)
+endef
+TARGET_DEVICES += nokia_xg-140g-mf-ubi

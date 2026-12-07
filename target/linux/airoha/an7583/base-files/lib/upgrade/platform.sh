@@ -37,7 +37,8 @@ platform_check_image() {
 	local board=$(board_name)
 
 	case "$board" in
-	nokia,xg-040g-mf-ubi)
+	nokia,xg-040g-mf-ubi|\
+	nokia,xg-140g-mf-ubi)
 		fit_check_image "$1"
 		return $?
 		;;
@@ -54,7 +55,8 @@ platform_do_upgrade() {
 	local board=$(board_name)
 
 	case "$board" in
-	nokia,xg-040g-mf-ubi)
+	nokia,xg-040g-mf-ubi|\
+	nokia,xg-140g-mf-ubi)
 		airoha_require_ubi_layout bosa ri && fit_do_upgrade "$1"
 		;;
 	*)

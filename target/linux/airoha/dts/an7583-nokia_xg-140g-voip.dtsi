@@ -1,0 +1,50 @@
+// SPDX-License-Identifier: GPL-2.0-only OR MIT
+
+/*
+ * Nokia XG-140G-MF voice block.
+ *
+ * The stock AN7583 board exposes the PCM wrapper at 0x1fbd0000 with IRQ 27
+ * and the PEF32001 on the CSI wrapper at 0x1fbd1000.  The SLIC reset is
+ * GPIO12 and the front-panel phone LED is GPIO29; both are active low.
+ */
+
+/ {
+	pcm0: pcm@1fbd0000 {
+		compatible = "airoha,an7583-pcm", "airoha,an7581-pcm";
+		reg = <0x0 0x1fbd0000 0x0 0x1000>;
+		reg-names = "pcm";
+		interrupts = <GIC_SPI 27 IRQ_TYPE_LEVEL_HIGH>;
+		airoha,scu = <&scuclk>;
+		airoha,chip-scu = <&chip_scu>;
+		airoha,scu-hir = <0xe>;
+		status = "okay";
+	};
+
+	csi0: csi@1fbd1000 {
+		compatible = "airoha,an7583-csi", "airoha,an7581-csi";
+		reg = <0x0 0x1fbd1000 0x0 0x1000>;
+		reg-names = "csi";
+		airoha,scu = <&scuclk>;
+		airoha,chip-scu = <&chip_scu>;
+		airoha,scu-hir = <0xe>;
+		status = "okay";
+	};
+
+	pef32001: slic {
+		compatible = "maxlinear,pef32001";
+		airoha,csi = <&csi0>;
+		airoha,pcm = <&pcm0>;
+		airoha,bus-slots = <4>;
+		reset-gpios = <&an7583_pinctrl 12 GPIO_ACTIVE_LOW>;
+		reset-interval-ms = <10>;
+		status = "okay";
+	};
+};
+
+&{/leds} {
+	led_voip: led-6 {
+		color = <LED_COLOR_ID_GREEN>;
+		function = "phone";
+		gpios = <&an7583_pinctrl 29 GPIO_ACTIVE_LOW>;
+	};
+};
