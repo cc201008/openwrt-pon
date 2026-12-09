@@ -59,18 +59,21 @@ git fetch pbs05 && git merge pbs05/master
 ### 冲突裁决约定
 
 - `target/linux/airoha/{dts,image,base-files}` 的**设备表**：以 pbs05 为准，
-  只额外保留本仓库自己的设备（当前是 FiberHome HG5582A）。不要再把其他
-  供应商的 Gemtek 设备线并进来。
+  额外保留本仓库自己的 FiberHome HG5582A，以及上游官方新增的 Gemtek
+  XR1710G (UBI)（随 `upstream/master` 进入，2026-12-10 起重新保留）。
+  不要再把 naoki66 的 XG2010G UBI/2G 设备线加回来。
 - **`target/linux/**/patches-*`（L1 内核补丁栈）：以官方系列为基座，产品补丁按功能叠加，同一功能只保留一份实现。**
   直接并集不同供应商的整套补丁会出现"同号不同名""同功能两份实现"
   "补丁对当前内核已失效"等情况，`patch-kernel.sh` 失败即 `exit 1`。
   当前基准是 **pbs05/ImmortalWrt 的 bridge flowtable 官方系列 `675-01..675-14`**
   （随 pbs05 合并更新）；`650`、`915-01` 跟随该系列刷新。产品侧只保留
   真正需要的补丁（如 `922` 本地适配版、`925/930`、`928`/`929`、
-  `999`、`9990/9993`、`9999-11`），以及共享驱动修复（`204`、`625/628/629`、
+  `9990/9993`、`9999-11`），以及共享驱动修复（`204`、`625/628/629`、
   `743/744/747`、`910-02`、`914/914b`、`990-01`）。
   官方已有同功能实现的旧副本一律删除，不叠加。每改一个补丁都要过
   `scripts/check-patch-stack.sh`。
+  - `748`（USB1 HSGMII）已删除：上游 `257-02` 的 Serdes `set_mode`
+    已覆盖；`999`（mt7530 trap-to-conduit）已删除：6.18.66 主线已包含。
   - `310-11`/`310-12` 暂不加入：`310-11` 与本地 `922` 重复，`310-12`
     的 `port->lock` 转换已由本地 `310-10` 覆盖。
   - `9999-12` 的 `thoff==0` 检查已由 `675-09` 吸收，不再单独保留。
@@ -106,8 +109,9 @@ feed 没挂上、包被移出主树时，符号会被 Kconfig **静默丢弃**�
 - 历史上 `image/an7581.mk` 里的 `gemtek_xr1710g*` / `gemtek_xg2010g-ubi` /
   `gemtek_xg2010g-2g-ubi` 曾被对齐 pbs05 时覆盖，后来又把 naoki66 的整套
   设备线搬回来，导致每次同步 pbs05 都在同一批设备表上冲突。2026-11-20 已
-  整体移除这条线：设备表以 pbs05 为准，只额外保留 HG5582A。合并时不要再
-  把 XR1710G / XG2010G UBI/2G 的 profile 和 board.d 条目加回来。
+  整体移除 naoki66 这条线；2026-12-10 同步接受上游官方的 XR1710G (UBI)
+  支持。合并时仍不要再把 naoki66 的 XG2010G UBI/2G profile 和 board.d
+  条目加回来。
 - **fraglist GRO**：`target/linux/airoha/patches-6.18/980-revert-fraglist-gro-by-default.patch`
   把 Airoha 的 fraglist GRO 改成"路由式 IPv4 组播下 opt-in"（对应上游 openwrt 的相关讨论仍在进行）。
   一旦上游（openwrt 或 kernel）接收了正式的 fraglist/GRO 修复，需要重新评估这个补丁是否还必要；
@@ -138,6 +142,7 @@ feed 没挂上、包被移出主树时，符号会被 Kconfig **静默丢弃**�
   `dd30d35ff2` 是同一功能；2026-11-25 同步时采用上游实现，删除了本地多出的
   `led_netdev_mode_reset` helper 和 `offloaded` 判断（树内没有驱动提供该
   sysfs 属性）。
-- **上游 `610-02` 与本地 `910-02`**：上游已用 `REG_USB_PCIE_SEL_MASK`
-  实现 USB2/PCIe SerDes 端口选择；本地 `910-02` 只保留
-  `en7581_clk_hw_init()` 里默认清 PCIe 的那一处，不再自带 define。
+- **上游 `257-02` 与本地 `910-02`**：上游 `257-02` 已用
+  `REG_USB_PCIE_SEL_MASK` 实现 USB2/PCIe SerDes 端口选择；本地 `910-02`
+  只保留 `en7581_clk_hw_init()` 里默认清 USB/PCIe 选择位的那一处
+  （`readl`/`writel` 版本），不再自带 define。

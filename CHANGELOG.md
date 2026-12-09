@@ -3,6 +3,32 @@
 本文件记录固件仓库的重要功能、稳定性和维护变更。常规的
 ImmortalWrt 上游合并不逐项展开，仅记录会影响本设备构建或运行行为的内容。
 
+## 2026-12-10
+
+### ImmortalWrt 上游同步（73bc086a → aea2f224）
+
+- 合并 `upstream/master` `aea2f224`，共 409 个提交；内核 6.18.60 → 6.18.66。
+- 接受上游官方的 Gemtek XR1710G (UBI) 支持（profile、DTS、
+  `an7581-gemtek-common.dtsi`、LED/ubootenv，以及升级时从 vendor 分区
+  重建 factory 卷）；不恢复 naoki66 的 XG2010G UBI/2G 线。该设备随
+  上游保留，尚未上板验证。
+- W1700K 采用上游的 `an7581-gemtek-common.dtsi` 重构，把本地的 PCIe
+  Gen2 上限 `max-link-speed = <2>` 移到公共 `&pcie0`，删除失效的
+  `airoha,np-scu` / `airoha,x2-mode`。
+- 内核补丁栈适配 6.18.66：
+  - `675-04` 跟进 `BR_VLFLAG_TAGGING_BY_SWITCHDEV`，
+    `nf_flow_table_path` 改用 6.18.66 的 `return -1` 溢出处理；
+  - `951` 把 `tp->fast_ack_mode = 0` 放到新增的
+    `tp->rcv_collapse_credit = 0` 之后；
+  - `910-02` 改为在 `readl`/`writel` 初始化里清
+    `REG_USB_PCIE_SEL_MASK`，不再依赖已删除的 regmap 版本；
+  - 删除 `748`（上游 `257-02` 的 Serdes `set_mode` 已覆盖）和 `999`
+    （6.18.66 主线已包含 EN7581/AN7583 trap-to-conduit）；本地
+    `200-02` 由上游 `250-00/01/02/251/252` 取代。
+- `scripts/check-patch-stack.sh airoha`：806 个补丁全部干净套用。
+- GCC 默认跟随上游升到 15.3.0；本次未构建，种子符号检查与完整构建
+  留待下一次。
+
 ## 2026-11-25
 
 ### ImmortalWrt 上游同步（4765b657 → 73bc086a）
