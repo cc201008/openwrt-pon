@@ -437,11 +437,12 @@ diff --git a/net/ipv4/tcp.c b/net/ipv4/tcp.c
 index 53700d6f6f28..b34df270ae96 100644
 --- a/net/ipv4/tcp.c
 +++ b/net/ipv4/tcp.c
-@@ -3467,6 +3466,7 @@ int tcp_disconnect(struct sock *sk, int flags)
+@@ -3478,6 +3478,7 @@ int tcp_disconnect(struct sock *sk, int flags)
  	tp->rx_opt.dsack = 0;
  	tp->rx_opt.num_sacks = 0;
  	tp->rcv_ooopack = 0;
 +	tp->fast_ack_mode = 0;
+ 	tp->rcv_collapse_credit = 0;
  
  
  	/* Clean up fastopen related fields */
