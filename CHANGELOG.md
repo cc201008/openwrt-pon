@@ -36,12 +36,16 @@ ImmortalWrt 上游合并不逐项展开，仅记录会影响本设备构建或�
 ### airoha 设备包对齐
 
 - XG-040G-MF 的 `DEVICE_PACKAGES` 对齐 XG-040G-MD：补
-  `kmod-gpio-button-hotplug`、`kmod-leds-gpio`、`automount` 和
-  `kmod-iptv` / `luci-app-iptv` / `luci-i18n-iptv-zh-cn`。
-- `configs/an7583.config` 补 IPTV、omcproxy、FCC、RTSP 全局包，和
-  an7581 seed 保持一致。
-- HG5582A 的 omcproxy/FCC/RTSP 改由 an7581 全局 seed 提供，去掉
-  `DEVICE_PACKAGES` 里的重复项；iptv 三件套保留。
+  `kmod-gpio-button-hotplug`、`kmod-leds-gpio`、`automount`、
+  `kmod-iptv` / `luci-app-iptv` / `luci-i18n-iptv-zh-cn`，以及
+  `omcproxy` / `luci-app-omcproxy` / `luci-i18n-omcproxy-zh-cn`、
+  `kmod-nf-nathelper-fcc`、`kmod-nf-nathelper-rtsp`。
+- XG-040G-MD common 同步补 IPTV、omcproxy、FCC、RTSP；HG5582A
+  保留自己的同名设备包。
+- 两个 seed 删除上述全局条目：`TARGET_PER_DEVICE_ROOTFS=y` 时，
+  任一设备包会选中全局 `MODULE_DEFAULT_<pkg>`，把 seed 的 `=y`
+  降成 `=m`；镜像是否安装改由 `DEVICE_PACKAGES` 决定。12.10 的
+  XG-040G-MD 镜像丢 iptv 即由 HG5582A 的 iptv 设备包触发。
 
 ## 2026-11-25
 

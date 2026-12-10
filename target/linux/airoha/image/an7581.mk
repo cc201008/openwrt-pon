@@ -225,7 +225,8 @@ define Device/fiberhome_hg5582a
 	append-metadata
   DEVICE_PACKAGES := kmod-gpio-button-hotplug kmod-leds-gpio kmod-phy-maxlinear \
     kmod-airoha-paged-bosa kmod-airoha-xpon airoha-ponctl airoha-pond \
-    luci-theme-argon \
+    omcproxy luci-app-omcproxy luci-i18n-omcproxy-zh-cn luci-theme-argon \
+    kmod-nf-nathelper-fcc kmod-nf-nathelper-rtsp \
     kmod-slic-core kmod-an7581-zsi kmod-an7581-pcm kmod-le9641 \
     kmod-fxs-core kmod-an7581-fxs \
     asterisk asterisk-chan-fxs asterisk-app-stack asterisk-app-verbose \
@@ -421,6 +422,8 @@ define Device/nokia_xg-040g-md-common
 	kmod-usb-ledtrig-usbport kmod-usb3 automount kmod-airoha-en7572 \
 	kmod-airoha-xpon airoha-ponctl airoha-pond \
 	kmod-iptv luci-app-iptv luci-i18n-iptv-zh-cn \
+	omcproxy luci-app-omcproxy luci-i18n-omcproxy-zh-cn \
+	kmod-nf-nathelper-fcc kmod-nf-nathelper-rtsp \
 	$(AIROHA_USB_STORAGE_PACKAGES)
 endef
 
