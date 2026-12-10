@@ -43,9 +43,11 @@ define Device/nokia_xg-040g-mf-common
   BLOCKSIZE := 128k
   PAGESIZE := 2048
   UBINIZE_OPTS := -E 5
-  DEVICE_PACKAGES := kmod-phy-airoha-en8811h \
-	kmod-regulator-userspace-consumer kmod-usb-ledtrig-usbport kmod-usb3 \
+  DEVICE_PACKAGES := kmod-gpio-button-hotplug kmod-leds-gpio \
+	kmod-phy-airoha-en8811h kmod-regulator-userspace-consumer \
+	kmod-usb-ledtrig-usbport kmod-usb3 automount \
 	kmod-airoha-en7572 kmod-airoha-xpon airoha-ponctl airoha-pond \
+	kmod-iptv luci-app-iptv luci-i18n-iptv-zh-cn \
 	$(AIROHA_USB_STORAGE_PACKAGES)
 endef
 

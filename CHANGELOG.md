@@ -33,6 +33,16 @@ ImmortalWrt 上游合并不逐项展开，仅记录会影响本设备构建或�
   已被上游删除，源仓库改用 `nf_ct_unexpect_related()`（`b2945df`）；
   `pon` feed pin 更新到该提交（feed 提交 `4e4b706`），包 release 升到 r11。
 
+### airoha 设备包对齐
+
+- XG-040G-MF 的 `DEVICE_PACKAGES` 对齐 XG-040G-MD：补
+  `kmod-gpio-button-hotplug`、`kmod-leds-gpio`、`automount` 和
+  `kmod-iptv` / `luci-app-iptv` / `luci-i18n-iptv-zh-cn`。
+- `configs/an7583.config` 补 IPTV、omcproxy、FCC、RTSP 全局包，和
+  an7581 seed 保持一致。
+- HG5582A 的 omcproxy/FCC/RTSP 改由 an7581 全局 seed 提供，去掉
+  `DEVICE_PACKAGES` 里的重复项；iptv 三件套保留。
+
 ## 2026-11-25
 
 ### ImmortalWrt 上游同步（4765b657 → 73bc086a）
