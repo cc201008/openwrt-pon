@@ -5,6 +5,22 @@ ImmortalWrt 上游合并不逐项展开，仅记录会影响本设备构建或�
 
 ## 2026-12-10
 
+### 华为 OLT 兼容
+
+- EPON CTC OAM：新增 `huawei_compat`（默认关闭）。启用后可选
+  `identity_layout=legacy`（厂商+型号+MAC+版本+设备ID 54 字节）、
+  `huawei54`（序列号+MAC+版本+区域码 54 字节）或 `custom`
+  （手动输入身份数据）；仅对华为私有 OUI `00:0f:3e`/`bc:61:4e`
+  应答；新增 `identity_block`、`auth_info`、`region_code` UCI 选项。
+- XG-PON `airoha-xpon`：新增 `xgpon_stock_bwmap` 模块参数，默认开，
+  MAC 激活时写 `DBG_BWM_CHK_CTRL=0x00820000`；`pon_mac` debugfs
+  增加 `bwmap_check_control/status`；新增 `olt_vendor_id` sysfs。
+- XG-PON OMCI：新增 `huawei_compat=auto/on/off`。`auto` 检测到
+  `olt_vendor_id` 为 `HWTC` 时启用 ANI-G/厂商 ME，其他 OLT 保持原行为。
+- LuCI：EPON OAM 增加“兼容性”页（华为兼容开关 + 模式一/模式二）；
+  OMCI 兼容性页增加华为 OLT 兼容；状态页显示当前模式。
+- 已知未修：#139 业务 GEM/TX 卡死、RX MBI overrun、EPON MAC 双源。
+
 ### ImmortalWrt 上游同步（73bc086a → aea2f224）
 
 - 合并 `upstream/master` `aea2f224`，共 409 个提交；内核 6.18.60 → 6.18.66。
