@@ -26,8 +26,12 @@ ImmortalWrt 上游合并不逐项展开，仅记录会影响本设备构建或�
     （6.18.66 主线已包含 EN7581/AN7583 trap-to-conduit）；本地
     `200-02` 由上游 `250-00/01/02/251/252` 取代。
 - `scripts/check-patch-stack.sh airoha`：806 个补丁全部干净套用。
-- GCC 默认跟随上游升到 15.3.0；本次未构建，种子符号检查与完整构建
-  留待下一次。
+- GCC 默认跟随上游升到 15.3.0；`configs/an7581.config` /
+  `configs/an7583.config` 种子符号检查通过，完整构建通过，生成 4 个
+  产品设备的 sysupgrade + initramfs-recovery 镜像。
+- 修复 `nf-nathelper-fcc` 在 6.18.66 上的构建：`nf_ct_remove_expect()`
+  已被上游删除，源仓库改用 `nf_ct_unexpect_related()`（`b2945df`）；
+  `pon` feed pin 更新到该提交（feed 提交 `4e4b706`），包 release 升到 r11。
 
 ## 2026-11-25
 

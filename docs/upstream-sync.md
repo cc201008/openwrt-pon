@@ -59,8 +59,9 @@ git fetch pbs05 && git merge pbs05/master
 ### 冲突裁决约定
 
 - `target/linux/airoha/{dts,image,base-files}` 的**设备表**：以 pbs05 为准，
-  额外保留本仓库自己的 FiberHome HG5582A，以及上游官方新增的 Gemtek
-  XR1710G (UBI)（随 `upstream/master` 进入，2026-12-10 起重新保留）。
+  额外保留本仓库自己的 FiberHome HG5582A、Nokia XG-140G-MD/TF (AN7581)、
+  Nokia XG-140G-MF (AN7583)，以及上游官方新增的 Gemtek XR1710G (UBI)
+  （随 `upstream/master` 进入，2026-12-10 起重新保留）。
   不要再把 naoki66 的 XG2010G UBI/2G 设备线加回来。
 - **`target/linux/**/patches-*`（L1 内核补丁栈）：以官方系列为基座，产品补丁按功能叠加，同一功能只保留一份实现。**
   直接并集不同供应商的整套补丁会出现"同号不同名""同功能两份实现"
