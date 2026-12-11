@@ -83,8 +83,16 @@ git fetch pbs05 && git merge pbs05/master
 ## 校验
 
 ```sh
-# 1) 内核补丁链能不能干净套用（2 分钟，不需要 swig/python3-setuptools）
+# 1) 内核补丁链是否完整、干净（2 分钟，不需要 swig/python3-setuptools）
+#    - 检查 patch 结构（末尾换行、@@ 前空行）
+#    - 比对 diffstat 头与正文文件段（抓 916 这类“整段 hunk 丢失”）
+#    - 核对每个 @@ 是否都有 Hunk #N succeeded（抓 951 这类“静默丢 hunk”）
+#    - 报告 fuzz / offset；默认只报告，加 --strict 强制 0 offset / 0 fuzz
 scripts/check-patch-stack.sh airoha
+scripts/check-patch-stack.sh airoha --strict   # 补丁栈清理干净后作为 CI 门禁
+
+# 1b) 关键硬件功能断言（USB SerDes host mode、DTS usb0/phy、Kconfig、设备包）
+scripts/check-airoha-critical.sh
 
 # 2) 种子符号是否还有效（每个种子跑一次 defconfig）
 ./scripts/feeds update -a && ./scripts/feeds install -a
@@ -147,3 +155,13 @@ feed 没挂上、包被移出主树时，符号会被 Kconfig **静默丢弃**�
   `REG_USB_PCIE_SEL_MASK` 实现 USB2/PCIe SerDes 端口选择；本地 `910-02`
   只保留 `en7581_clk_hw_init()` 里默认清 USB/PCIe 选择位的那一处
   （`readl`/`writel` 版本），不再自带 define。
+- **583e7f0004 删掉了 916 的 clk hunk**：该提交用上游 clk 补丁替换本地 clk
+  补丁时，把 `916-phy-airoha-fix-AN7583-USB-SerDes-mode-setup.patch` 里的
+  `drivers/clk/clk-en7523.c` 两个 hunk 一起删了；但新的 `257-02` 并不接受
+  `PHY_MODE_USB_HOST`，导致 `xhci-mtk` probe `-EINVAL`、USB 控制器不注册。
+  916 是下游补丁且剩余 hunk 能干净套用，所以旧的 `check-patch-stack.sh`
+  全绿。现在 `check-patch-stack.sh` 会比对 diffstat/正文，`check-airoha-critical.sh`
+  会断言 SerDes host mode；同步时任何改动 `patches-*` 的 commit 都要跑这两个。
+- **951 BBR3 孤立 hunk**：`951-net-tcp-bbr3-support.patch` 里 `net/ipv4/tcp.c`
+  的第二个 hunk（`TCPI_OPT_ECN_LOW`）前面缺了 `--- a/` / `+++ b/` 文件头，
+  `patch(1)` 会静默丢掉这个 hunk 并返回 0。现在由 hunk accounting 检查抓出。

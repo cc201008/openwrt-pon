@@ -38,6 +38,8 @@ Signed-off-by: pbs05 <27010143+pbs05@users.noreply.github.com>
  obj-$(CONFIG_NVMEM_APPLE_EFUSES)	+= nvmem-apple-efuses.o
  nvmem-apple-efuses-y 			:= apple-efuses.o
  obj-$(CONFIG_NVMEM_APPLE_SPMI)		+= apple_nvmem_spmi.o
+diff --git a/drivers/nvmem/airoha-efuse.c b/drivers/nvmem/airoha-efuse.c
+new file mode 100644
 --- /dev/null
 +++ b/drivers/nvmem/airoha-efuse.c
 @@ -0,0 +1,92 @@

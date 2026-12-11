@@ -105,10 +105,16 @@ jobs:
       - name: Check kernel patch stack
         run: bash scripts/check-patch-stack.sh airoha
 
+      - name: Check critical airoha features
+        run: bash scripts/check-airoha-critical.sh
+
       - name: Build Firmware
         shell: bash
         run: |
           make -j2 world 2>&1 | tee build.log
+
+      - name: Verify critical airoha features in build products
+        run: bash scripts/check-airoha-critical.sh
 
       - name: Verbose retry on build failure
         if: failure()

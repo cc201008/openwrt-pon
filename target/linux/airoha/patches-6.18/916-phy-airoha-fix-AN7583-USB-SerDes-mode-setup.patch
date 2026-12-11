@@ -17,10 +17,30 @@ backports so they remain visible when those patches are refreshed.
 
 Signed-off-by: Zhengping Zhang <zhengping.zhang@airoha.com>
 ---
- drivers/clk/clk-en7523.c            |    6 ++++++
+ drivers/clk/clk-en7523.c            |    4 ++++
  drivers/phy/airoha/phy-an7583-usb.c |   10 +++++++++-
- 2 files changed, 15 insertions(+), 1 deletion(-)
+ 2 files changed, 13 insertions(+), 1 deletion(-)
 
+--- a/drivers/clk/clk-en7523.c
++++ b/drivers/clk/clk-en7523.c
+@@ -1508,6 +1508,8 @@ static int en7581_serdes_phy_set_mode(struct phy *phy, enum phy_mode mode,
+ 		mask = REG_SSUSB_HSGMII_SEL_MASK;
+ 
+ 		if (mode != PHY_MODE_ETHERNET && mode != PHY_MODE_USB_DEVICE &&
++		    mode != PHY_MODE_USB_HOST &&
++		    mode != PHY_MODE_USB_OTG &&
+ 		    mode != PHY_MODE_USB_DEVICE_SS)
+ 			return -EINVAL;
+ 
+@@ -1522,6 +1524,8 @@ static int en7581_serdes_phy_set_mode(struct phy *phy, enum phy_mode mode,
+ 		mask = REG_USB_PCIE_SEL_MASK;
+ 
+ 		if (mode != PHY_MODE_PCIE && mode != PHY_MODE_USB_DEVICE &&
++		    mode != PHY_MODE_USB_HOST &&
++		    mode != PHY_MODE_USB_OTG &&
+ 		    mode != PHY_MODE_USB_DEVICE_SS)
+ 			return -EINVAL;
+ 
 --- a/drivers/phy/airoha/phy-an7583-usb.c
 +++ b/drivers/phy/airoha/phy-an7583-usb.c
 @@ -867,8 +867,14 @@ static void an7583_usb_phy_kband_calibra
